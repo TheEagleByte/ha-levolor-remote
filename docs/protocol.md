@@ -31,7 +31,7 @@ The remote exposes multiple services following the UUID pattern `ab5291XX-5310-4
 |----------|-------|
 | UUID | `ab529101-5310-483a-b4d3-7f1eaa8134a0` |
 | Properties | Write |
-| Payload | `0x88 0xFA` |
+| Payload | 2 bytes, differs between remotes |
 | Purpose | Arms the RF transmitter |
 
 This write must be sent after connecting and before sending commands. Without it, the remote accepts BLE commands but does not transmit RF to the blinds.
@@ -72,15 +72,16 @@ Always `0xF1`.
 
 ### Channel Byte (2)
 
+A bit mask, one bit per channel.
+
 | Channel | Code |
 |---------|------|
-| Channel 1 | `0x01` |
-| Channel 2 | `0x02` |
-| Channel 3 | `0x03` |
-| Channel 4 | `0x04` |
-| Channel 5 | `0x05` |
-| Channel 6 | `0x06` |
-| All Channels | `0x00` (unverified) |
+| 1 | `0x01` |
+| 2 | `0x02` |
+| 3 | `0x04` |
+| 4 | `0x08` |
+| 5 | `0x10` (inferred, untested) |
+| 6 | `0x20` (inferred, untested) |
 
 ## Example Commands
 
@@ -89,14 +90,14 @@ Always `0xF1`.
 | Open Channel 1 | `[0xF1, 0x01, 0x01]` | `f10101` |
 | Close Channel 1 | `[0xF1, 0x02, 0x01]` | `f10201` |
 | Stop Channel 1 | `[0xF1, 0x06, 0x01]` | `f10601` |
-| Open Channel 3 | `[0xF1, 0x01, 0x03]` | `f10103` |
-| Close Channel 6 | `[0xF1, 0x02, 0x06]` | `f10206` |
+| Open Channel 3 | `[0xF1, 0x01, 0x04]` | `f10104` |
+| Close Channel 6 | `[0xF1, 0x02, 0x20]` | `f10220` |
 
 ## Connection Procedure
 
 1. Scan for BLE device with name containing "Levolor"
 2. Connect to device (no pairing required)
-3. **Write initialization** `0x88 0xFA` to characteristic `ab529101-...` (arms RF transmitter)
+3. **Write the remote code** (2 bytes, per remote) to characteristic `ab529101-...` (arms RF transmitter)
 4. Write 3-byte command to characteristic `ab529201-...`
 5. Disconnect when done
 

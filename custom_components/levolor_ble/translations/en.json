@@ -13,7 +13,11 @@
         "description": "Found {name} at {address}. Configure your blind below.",
         "data": {
           "blind_name": "Blind Name",
-          "channel": "Channel"
+          "channel": "Channel",
+          "remote_code": "Remote code"
+        },
+        "data_description": {
+          "remote_code": "4 hex digits that arm your remote's transmitter. See docs/configuration.md."
         }
       },
       "configure": {
@@ -21,17 +25,36 @@
         "description": "Enter a name for your blind and select its channel.",
         "data": {
           "blind_name": "Blind Name",
-          "channel": "Channel"
+          "channel": "Channel",
+          "remote_code": "Remote code"
+        },
+        "data_description": {
+          "remote_code": "4 hex digits that arm your remote's transmitter. See docs/configuration.md."
         }
       }
     },
     "abort": {
-      "already_configured": "This device is already configured.",
+      "already_configured": "That channel is already configured.",
       "no_devices_found": "No Levolor devices found. Ensure your remote is powered on and nearby."
     },
     "error": {
       "cannot_connect": "Failed to connect to the Levolor remote.",
-      "unknown": "An unexpected error occurred."
+      "unknown": "An unexpected error occurred.",
+      "invalid_remote_code": "Enter 4 hex digits, for example 1A2B."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Remote code",
+        "description": "Applies to every blind on this remote.",
+        "data": {
+          "remote_code": "Remote code"
+        }
+      }
+    },
+    "error": {
+      "invalid_remote_code": "Enter 4 hex digits, for example 1A2B."
     }
   }
 }

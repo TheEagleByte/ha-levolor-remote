@@ -17,9 +17,9 @@ from .const import (
     COMMAND_DELAY,
     DEFAULT_RETRY_COUNT,
     INIT_CHAR_UUID,
-    INIT_PAYLOAD,
     LEVOLOR_DEVICE_NAME,
     Action,
+    channel_byte,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -28,11 +28,19 @@ _LOGGER = logging.getLogger(__name__)
 class LevolorBLECoordinator:
     """Coordinate BLE connections to Levolor remote."""
 
-    def __init__(self, hass: HomeAssistant, address: str) -> None:
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        address: str,
+        remote_code: str,
+        lock: asyncio.Lock,
+    ) -> None:
         """Initialize the coordinator."""
         self.hass = hass
         self.address = address
-        self._lock = asyncio.Lock()
+        self._init_payload = bytes.fromhex(remote_code)
+        # Shared by every blind on this remote: it accepts one connection at a time
+        self._lock = lock
 
     async def async_send_command(
         self, action: Action, channel: int, retry_count: int = DEFAULT_RETRY_COUNT
@@ -84,10 +92,10 @@ class LevolorBLECoordinator:
         async with BleakClient(ble_device) as client:
             # Initialize RF transmitter
             _LOGGER.debug("Sending initialization payload")
-            await client.write_gatt_char(INIT_CHAR_UUID, INIT_PAYLOAD)
+            await client.write_gatt_char(INIT_CHAR_UUID, self._init_payload)
 
             # Build and send command
-            command = bytes([CMD_PREFIX, action, channel])
+            command = bytes([CMD_PREFIX, action, channel_byte(channel)])
             _LOGGER.debug(
                 "Sending %s to channel %d: %s", action.name, channel, command.hex()
             )
@@ -134,7 +142,7 @@ class LevolorBLECoordinator:
         try:
             async with BleakClient(ble_device) as client:
                 # Just try to send init to verify connection works
-                await client.write_gatt_char(INIT_CHAR_UUID, INIT_PAYLOAD)
+                await client.write_gatt_char(INIT_CHAR_UUID, self._init_payload)
                 return True
         except BleakError as err:
             _LOGGER.debug("Connection test failed: %s", err)
