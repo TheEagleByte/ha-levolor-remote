@@ -80,9 +80,9 @@ class LevolorBlindCover(CoverEntity, RestoreEntity):
         self._attr_is_closing = False
         self._attr_available = True
 
-        # Device info - groups all channels under one device
+        # One device per channel so each blind keeps its own name and area
         self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, address)},
+            identifiers={(DOMAIN, f"{address}_{channel}")},
             name=name,
             manufacturer="Levolor",
             model="6-Channel BLE Remote",

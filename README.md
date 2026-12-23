@@ -49,7 +49,7 @@ See the [Installation Guide](docs/installation.md) for detailed instructions.
 1. Ensure your Levolor remote has batteries and is within Bluetooth range
 2. Disconnect any phone apps from the remote (only one BLE connection allowed)
 3. Home Assistant will auto-discover the remote, or add it manually via **Settings** → **Devices & Services**
-4. Configure a name and channel for each blind
+4. Enter a name, channel and [remote code](docs/configuration.md#remote-code) for each blind
 
 See the [Configuration Guide](docs/configuration.md) for detailed setup instructions.
 

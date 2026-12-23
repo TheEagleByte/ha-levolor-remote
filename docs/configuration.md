@@ -114,3 +114,31 @@ The integration uses standard cover services:
 
 - [Troubleshooting](troubleshooting.md) - If you encounter issues
 - [Protocol Documentation](protocol.md) - Technical protocol details
+
+## Remote code
+
+After connecting, the integration writes a 2-byte value to characteristic
+`ab529101-...` to arm the remote's RF transmitter. The value differs between
+remotes. With the wrong value, commands report success but the blind does not move.
+
+To find yours, capture what the Levolor app sends:
+
+- **iOS:** install Apple's Bluetooth logging profile, then record with PacketLogger
+  (in "Additional Tools for Xcode") using File > New iOS Trace.
+- **Android:** enable the Bluetooth HCI snoop log in Developer Options.
+
+Force-quit the app, start the capture, open the app and move one blind. Find the
+2-byte write to the `ab529101` characteristic, and enter it as 4 hex digits.
+A capture includes all of the phone's Bluetooth traffic, so do not share it.
+
+To change the code later, use **Configure** on any blind. It applies to every blind
+on that remote.
+
+## Multiple blinds
+
+Add the integration once per blind, choosing that blind's channel.
+
+## Upgrading from 1.0.0
+
+Existing entries keep their entities and are given the previously hard-coded code
+(`88FA`). If your blinds did not move before, set your own code with **Configure**.

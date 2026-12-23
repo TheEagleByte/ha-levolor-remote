@@ -12,7 +12,10 @@ COMMAND_CHAR_UUID = "ab529201-5310-483a-b4d3-7f1eaa8134a0"
 INIT_CHAR_UUID = "ab529101-5310-483a-b4d3-7f1eaa8134a0"
 
 # Protocol constants
-INIT_PAYLOAD = bytes([0x88, 0xFA])
+# Value written to INIT_CHAR_UUID to arm the RF transmitter. It differs between
+# remotes, so it is stored per config entry. LEGACY_REMOTE_CODE is the value that
+# was hard-coded before it became configurable.
+LEGACY_REMOTE_CODE = "88FA"
 CMD_PREFIX = 0xF1
 
 # Connection settings
@@ -35,3 +38,19 @@ class Action(IntEnum):
 CONF_ADDRESS = "address"
 CONF_CHANNEL = "channel"
 CONF_BLIND_NAME = "blind_name"
+CONF_REMOTE_CODE = "remote_code"
+
+
+def channel_byte(channel: int) -> int:
+    """Return the channel byte: a bit mask with one bit per channel."""
+    return 1 << (channel - 1)
+
+
+def normalize_remote_code(value: str) -> str:
+    """Return the code as 4 upper-case hex digits, or raise ValueError."""
+    code = "".join(c for c in value if c not in " :-").upper()
+    if code.startswith("0X"):
+        code = code[2:]
+    if len(code) != 4 or any(c not in "0123456789ABCDEF" for c in code):
+        raise ValueError("remote code must be 2 bytes of hex")
+    return code

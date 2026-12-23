@@ -33,7 +33,7 @@ COMMAND_CHAR_UUID = "ab529201-5310-483a-b4d3-7f1eaa8134a0"  # For sending comman
 INIT_CHAR_UUID = "ab529101-5310-483a-b4d3-7f1eaa8134a0"     # For arming RF transmitter
 
 # Initialization payload - arms the RF transmitter so commands reach the blinds
-INIT_PAYLOAD = bytes([0x88, 0xFA])
+DEFAULT_REMOTE_CODE = "88FA"  # differs between remotes; see --code
 
 # Command prefix
 CMD_PREFIX = 0xF1
@@ -62,7 +62,7 @@ class LevolorRemote:
             await remote.open(1)
     """
 
-    def __init__(self, address: Optional[str] = None):
+    def __init__(self, address: Optional[str] = None, code: str = DEFAULT_REMOTE_CODE):
         """
         Initialize the Levolor remote client.
 
@@ -70,6 +70,7 @@ class LevolorRemote:
             address: BLE MAC address of the remote. If None, will scan for device.
         """
         self.address = address
+        self.init_payload = bytes.fromhex(code)
         self.client: Optional[BleakClient] = None
 
     async def __aenter__(self) -> "LevolorRemote":
@@ -168,7 +169,7 @@ class LevolorRemote:
 
             # Send initialization (required to enable RF transmission)
             try:
-                await self.client.write_gatt_char(INIT_CHAR_UUID, INIT_PAYLOAD)
+                await self.client.write_gatt_char(INIT_CHAR_UUID, self.init_payload)
                 logger.debug("Initialization sent")
             except Exception as e:
                 logger.debug(f"Init write note: {e}")
@@ -205,7 +206,7 @@ class LevolorRemote:
             return False
 
         # Build command: [PREFIX] [ACTION] [CHANNEL]
-        command = bytes([CMD_PREFIX, action, channel])
+        command = bytes([CMD_PREFIX, action, 1 << (channel - 1)])
 
         try:
             logger.info(f"Sending {action.name} to channel {channel}: {command.hex()}")
@@ -257,6 +258,8 @@ async def main():
                         help="Channel number (1-6)")
     parser.add_argument("--address", "-a", type=str,
                         help="BLE address of Levolor remote")
+    parser.add_argument("--code", "-c", default=DEFAULT_REMOTE_CODE,
+                        help="Remote code, 4 hex digits")
     parser.add_argument("--verbose", "-v", action="store_true",
                         help="Enable verbose logging")
 
@@ -265,7 +268,7 @@ async def main():
     if args.verbose:
         logging.getLogger().setLevel(logging.DEBUG)
 
-    remote = LevolorRemote(address=args.address)
+    remote = LevolorRemote(address=args.address, code=args.code)
 
     if args.command == "scan":
         await remote.scan()
